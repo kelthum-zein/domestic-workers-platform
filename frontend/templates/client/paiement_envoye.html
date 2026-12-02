@@ -1,0 +1,107 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    paiement_envoye.html - Confirmation apres envoi du paiement
+    Contenu different selon la methode (VIREMENT vs ESPECES).
+{% endcomment %}
+
+{% block title %}
+{% if paiement.methode == 'VIREMENT' %}Paiement envoye{% else %}Reservation enregistree{% endif %} - Khidmatak
+{% endblock %}
+
+{% block content %}
+
+<div class="confirmation-container">
+  <div class="confirmation-card">
+
+    <div class="confirmation-icon">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+
+    {% if paiement.methode == 'VIREMENT' %}
+      <h1 class="confirmation-title">Paiement envoye !</h1>
+      <p class="confirmation-subtitle">
+        Votre paiement est en cours de verification par notre agent
+      </p>
+    {% else %}
+      <h1 class="confirmation-title">Reservation enregistree !</h1>
+      <p class="confirmation-subtitle">
+        Le travailleur a ete reserve pour vous
+      </p>
+    {% endif %}
+
+    <div class="confirmation-details">
+      <div class="confirmation-row">
+        <span class="confirmation-label">Travailleur</span>
+        <span class="confirmation-value">{{ reservation.travailleur.nom }}</span>
+      </div>
+      <div class="confirmation-row">
+        <span class="confirmation-label">Service</span>
+        <span class="confirmation-value">{{ reservation.service.nom }}</span>
+      </div>
+      <div class="confirmation-row">
+        <span class="confirmation-label">Methode</span>
+        <span class="confirmation-value">{{ paiement.get_methode_display }}</span>
+      </div>
+      <div class="confirmation-row">
+        <span class="confirmation-label">Montant</span>
+        <span class="confirmation-value">{{ paiement.montant|floatformat:0 }} MRU</span>
+      </div>
+    </div>
+
+    {% if paiement.methode == 'VIREMENT' %}
+      {# Etapes pour VIREMENT #}
+      <div class="confirmation-steps">
+        <h3 class="confirmation-steps-title">
+          <i class="fa-solid fa-list-check"></i>
+          Prochaines etapes
+        </h3>
+        <ol class="confirmation-steps-list">
+          <li>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Notre agent verifie votre paiement</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-bell"></i>
+            <span>Vous recevrez une notification de validation</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-phone"></i>
+            <span>Le contact du travailleur vous sera transmis</span>
+          </li>
+        </ol>
+      </div>
+
+    {% else %}
+      {# Avertissement pour ESPECES #}
+      <div class="confirmation-warning-card">
+        <div class="confirmation-warning-header">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h3>Important - Paiement en especes</h3>
+        </div>
+        <p>
+          Le travailleur a ete <strong>reserve pour vous pendant 24 heures</strong>.
+          Vous devez vous presenter au bureau Khidmatak pour effectuer le paiement
+          en especes.
+        </p>
+        <p>
+          Apres ce delai, votre reservation sera <strong>annulee automatiquement</strong>
+          et le travailleur redeviendra disponible pour d'autres clients.
+        </p>
+        <a href="{% url 'apropos' %}" class="confirmation-link">
+          <i class="fa-solid fa-location-dot"></i>
+          Voir l'adresse du bureau et nos contacts
+        </a>
+      </div>
+    {% endif %}
+
+    <a href="{% url 'accueil' %}" class="btn btn-ghost btn-block btn-lg">
+      <i class="fa-solid fa-house"></i>
+      Retour a l'accueil
+    </a>
+
+  </div>
+</div>
+
+{% endblock %}

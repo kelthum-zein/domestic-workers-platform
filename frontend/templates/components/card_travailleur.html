@@ -1,0 +1,42 @@
+{% comment %}
+    card_travailleur.html - Carte travailleur (format liste)
+{% endcomment %}
+
+<a href="{% url 'details_travailleur' travailleur.id %}" class="card-travailleur">
+
+  <div class="card-travailleur-header">
+    <h3 class="card-travailleur-name">{{ travailleur.nom }}</h3>
+    {% include 'components/badge_statut.html' with statut=travailleur.statut %}
+  </div>
+
+  <div class="card-travailleur-info">
+    <i class="fa-solid fa-globe"></i>
+    <span>{{ travailleur.nationalite }}</span>
+  </div>
+
+  {% if travailleur.services_list %}
+    <div class="card-travailleur-services">
+      {% for service in travailleur.services_list %}
+        <span class="chip">{{ service }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="card-travailleur-rating">
+    {% if travailleur.nombre_avis and travailleur.nombre_avis > 0 %}
+      <div class="stars">
+        {% for i in "1234567" %}
+          {% if forloop.counter <= travailleur.note_moyenne %}
+            <i class="fa-solid fa-star"></i>
+          {% else %}
+            <i class="fa-regular fa-star"></i>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <span class="rating-count">({{ travailleur.nombre_avis }} avis)</span>
+    {% else %}
+      <span class="rating-empty">Pas encore d'avis</span>
+    {% endif %}
+  </div>
+
+</a>

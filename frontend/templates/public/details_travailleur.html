@@ -1,0 +1,187 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    details_travailleur.html
+    Affiche tarif indicatif mensuel (info) + frais bureau (a payer).
+{% endcomment %}
+
+{% block title %}{{ travailleur.nom }} - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <a href="{% url 'accueil' %}" class="details-back">
+    <i class="fa-solid fa-arrow-left"></i>
+    Retour a la liste
+  </a>
+
+  <div class="card details-header">
+    <div class="details-header-top">
+      <h1 class="details-name">{{ travailleur.nom }}</h1>
+      {% include 'components/badge_statut.html' with statut=travailleur.statut %}
+    </div>
+
+    {% if travailleur.nationalite %}
+      <div class="details-info-row">
+        <i class="fa-solid fa-globe"></i>
+        <span><strong>Nationalite:</strong> {{ travailleur.nationalite }}</span>
+      </div>
+    {% endif %}
+
+    {% if langues_list %}
+      <div class="details-info-row">
+        <i class="fa-solid fa-language"></i>
+        <strong>Langues:</strong>
+        <div class="details-langues">
+          {% for langue in langues_list %}
+            <span class="chip">{{ langue }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if travailleur.experience %}
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-briefcase"></i>
+        Experience
+      </h2>
+      <p class="details-experience">{{ travailleur.experience|linebreaks }}</p>
+    </div>
+  {% endif %}
+
+  {% if services_proposes %}
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-toolbox"></i>
+        Services proposes
+      </h2>
+
+      <div class="services-info-banner">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>
+          Vous payez uniquement les <strong>frais bureau</strong> a Khidmatak.
+          Le tarif du travailleur est indicatif, exprime <strong>par mois</strong>,
+          et a negocier directement avec lui apres reception de son contact.
+        </p>
+      </div>
+
+      <div class="details-services-list">
+        {% for ts in services_proposes %}
+          <div class="details-service-item">
+            <div class="details-service-info">
+              <h3 class="details-service-name">{{ ts.service.nom }}</h3>
+              {% if ts.service.description %}
+                <p class="details-service-desc">{{ ts.service.description }}</p>
+              {% endif %}
+            </div>
+            <div class="details-service-prices">
+              <div class="price-row price-indicatif">
+                <span class="price-label">
+                  <i class="fa-solid fa-circle-info"></i>
+                  Tarif indicatif (mensuel)
+                </span>
+                <span class="price-value">~{{ ts.prix_moyen|floatformat:0 }} MRU / mois</span>
+              </div>
+              <div class="price-row price-bureau">
+                <span class="price-label">
+                  <i class="fa-solid fa-wallet"></i>
+                  Frais bureau
+                </span>
+                <span class="price-value">{{ ts.service.prix_service|floatformat:0 }} MRU</span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="card details-section">
+    <h2 class="details-section-title">
+      <i class="fa-solid fa-star"></i>
+      Evaluations
+    </h2>
+
+    {% if travailleur.nombre_avis and travailleur.nombre_avis > 0 %}
+      <div class="details-rating-summary">
+        <div class="details-rating-big">
+          {{ travailleur.note_moyenne|floatformat:1 }}<span class="details-rating-max">/ 7</span>
+        </div>
+        <div class="details-rating-stars">
+          <div class="stars">
+            {% for i in "1234567" %}
+              {% if forloop.counter <= travailleur.note_moyenne %}
+                <i class="fa-solid fa-star"></i>
+              {% else %}
+                <i class="fa-regular fa-star"></i>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <p class="details-rating-count">Base sur {{ travailleur.nombre_avis }} avis</p>
+        </div>
+      </div>
+
+      {% if evaluations %}
+        <div class="details-reviews">
+          <h3 class="details-reviews-title">Avis recents</h3>
+          {% for eval in evaluations %}
+            <div class="details-review">
+              <div class="details-review-header">
+                <div class="stars details-review-stars">
+                  {% for i in "1234567" %}
+                    {% if forloop.counter <= eval.note %}
+                      <i class="fa-solid fa-star"></i>
+                    {% else %}
+                      <i class="fa-regular fa-star"></i>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <span class="details-review-date">{{ eval.date_creation|date:"d/m/Y" }}</span>
+              </div>
+              {% if eval.commentaire %}
+                <p class="details-review-comment">{{ eval.commentaire }}</p>
+              {% endif %}
+              <p class="details-review-author">— {{ eval.client.user.username }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="details-no-reviews">Ce travailleur n'a pas encore recu d'evaluations.</p>
+    {% endif %}
+  </div>
+
+  <div class="details-action">
+    {% if travailleur.statut == 'DISPONIBLE' %}
+      {% if user.is_authenticated %}
+        {% if user.role == 'CLIENT' %}
+          <a href="{% url 'reservation_nouvelle' travailleur.id %}" class="btn btn-primary btn-block btn-lg">
+            <i class="fa-solid fa-calendar-check"></i>
+            Reserver maintenant
+          </a>
+        {% else %}
+          <p class="details-action-info">
+            Connectez-vous en tant que client pour reserver.
+          </p>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary btn-block btn-lg">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          Connectez-vous pour reserver
+        </a>
+      {% endif %}
+    {% else %}
+      <button class="btn btn-ghost btn-block btn-lg" disabled>
+        <i class="fa-solid fa-ban"></i>
+        Travailleur indisponible
+      </button>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

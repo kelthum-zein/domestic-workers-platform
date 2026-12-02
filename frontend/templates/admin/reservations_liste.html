@@ -1,0 +1,140 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Reservations - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item is-current">Reservations</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Gestion des reservations</h1>
+</div>
+
+<div class="admin-filters">
+  <a href="{% url 'reservations_liste' %}" class="filter-tab {% if not statut_actuel %}is-active{% endif %}">
+    <i class="fa-solid fa-list"></i>
+    Toutes
+  </a>
+  <a href="?statut=EN_ATTENTE" class="filter-tab {% if statut_actuel == 'EN_ATTENTE' %}is-active{% endif %}">
+    <i class="fa-solid fa-clock"></i>
+    En attente
+  </a>
+  <a href="?statut=CONFIRMEE" class="filter-tab {% if statut_actuel == 'CONFIRMEE' %}is-active{% endif %}">
+    <i class="fa-solid fa-circle-check"></i>
+    Confirmees
+  </a>
+  <a href="?statut=TERMINEE" class="filter-tab {% if statut_actuel == 'TERMINEE' %}is-active{% endif %}">
+    <i class="fa-solid fa-flag-checkered"></i>
+    Terminees
+  </a>
+  <a href="?statut=ANNULEE" class="filter-tab {% if statut_actuel == 'ANNULEE' %}is-active{% endif %}">
+    <i class="fa-solid fa-circle-xmark"></i>
+    Annulees
+  </a>
+</div>
+
+
+
+<form method="GET" class="date-filter-bar">
+  <input type="hidden" name="statut" value="{{ statut_actuel|default:'' }}">
+
+  <div class="date-filter-group">
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date" value="{{ date_param|default:'' }}">
+  </div>
+
+  <button type="submit" class="btn btn-sm btn-primary">
+    <i class="fa-solid fa-filter"></i>
+    Filtrer
+  </button>
+
+  {% if date_param %}
+    <a href="?statut={{ statut_actuel|default:'' }}" class="btn btn-sm btn-secondary">
+      <i class="fa-solid fa-xmark"></i>
+      Reinitialiser
+    </a>
+  {% endif %}
+</form>
+
+
+<div class="card">
+  {% if reservations %}
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Travailleur</th>
+            <th>Service</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reservations %}
+            <tr>
+              <td>
+                <strong>{{ r.client.user.username }}</strong><br>
+                <small>{{ r.client.user.phone|default:"-" }}</small>
+              </td>
+              <td>{{ r.travailleur.nom }}</td>
+              <td>{{ r.service.nom }}</td>
+              <td>{{ r.date|date:"d/m/Y H:i" }}</td>
+              <td>{% include 'components/badge_statut.html' with statut=r.statut %}</td>
+              <td>
+                {% if r.statut == 'EN_ATTENTE' %}
+                  <form method="POST"
+                        action="{% url 'reservation_annuler_agent' r.id %}"
+                        class="inline-form"
+                        onsubmit="return confirm('Annuler la reservation #{{ r.id }} ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" title="Annuler">
+                      <i class="fa-solid fa-ban"></i>
+                      Annuler
+                    </button>
+                  </form>
+
+                {% elif r.statut == 'CONFIRMEE' %}
+                  <div class="admin-row-actions">
+                    <form method="POST"
+                          action="{% url 'reservation_terminer' r.id %}"
+                          class="inline-form"
+                          onsubmit="return confirm('Marquer le service avec {{ r.travailleur.nom }} comme termine ?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-primary" title="Marquer comme terminee">
+                        <i class="fa-solid fa-flag-checkered"></i>
+                        Terminer
+                      </button>
+                    </form>
+                    <form method="POST"
+                          action="{% url 'reservation_annuler_agent' r.id %}"
+                          class="inline-form"
+                          onsubmit="return confirm('Annuler cette reservation confirmee ?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-danger" title="Annuler">
+                        <i class="fa-solid fa-ban"></i>
+                      </button>
+                    </form>
+                  </div>
+
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/empty_state.html' with icon='fa-clipboard-list' title='Aucune reservation' message='Aucune reservation dans cette categorie.' %}
+  {% endif %}</div>
+
+{% endblock %}

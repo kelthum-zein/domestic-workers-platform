@@ -1,0 +1,350 @@
+{% extends 'base/base_public.html' %}
+
+{% load static %}
+
+
+{# ============================================================
+   TITLE
+   ============================================================ #}
+
+{% block title %}Accueil - Khidmatak{% endblock %}
+
+
+{# ============================================================
+   CONTENT
+   ============================================================ #}
+
+{% block content %}
+
+
+  {# ─── HERO SECTION ──────────────────────────── #}
+  
+  <section class="hero-section">
+    <h1 class="hero-title">Khidmatak</h1>
+    <p class="hero-subtitle">Trouvez le travailleur ideal</p>
+
+
+    {# Barre de recherche #}
+    <form method="GET" action="" class="hero-search">
+      <div class="search-input-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="search" 
+          name="search" 
+          class="search-input" 
+          placeholder="Rechercher par nom..."
+          value="{{ search_query }}"
+        >
+      </div>
+      <button type="submit" class="btn btn-primary">
+        Rechercher
+      </button>
+    </form>
+  </section>
+
+
+  {# ─── FILTRES ───────────────────────────────── #}
+  
+  <section class="filters-section">
+
+    {# Form pour les filtres #}
+    <form method="GET" action="" id="filters-form">
+
+      {# Garder la recherche si elle existe #}
+      {% if search_query %}
+        <input type="hidden" name="search" value="{{ search_query }}">
+      {% endif %}
+
+
+      {# Section: Type de service (chips) #}
+      <div class="filter-group">
+        <label class="filter-label">Type de service</label>
+        <div class="filter-chips">
+
+          <a 
+            href="?{% if search_query %}search={{ search_query }}{% endif %}" 
+            class="filter-chip {% if not service_filter %}is-active{% endif %}"
+          >
+            Tous
+          </a>
+
+          {% for service in services %}
+            <a 
+              href="?service={{ service.nom }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+              class="filter-chip {% if service_filter == service.nom %}is-active{% endif %}"
+            >
+              {{ service.nom }}
+            </a>
+          {% endfor %}
+
+        </div>
+      </div>
+
+
+      {# Section: Filtres supplementaires (Langue + Nationalite) #}
+      <div class="filter-row">
+
+        {# Filtre Langue #}
+        <div class="filter-group">
+          <label class="filter-label" for="filter-langue">Langue</label>
+          <select 
+            name="langue" 
+            id="filter-langue" 
+            class="form-select"
+            onchange="document.getElementById('filters-form').submit()"
+          >
+            <option value="">Toutes les langues</option>
+            {% for lang in langues %}
+              <option value="{{ lang }}" {% if langue_filter == lang %}selected{% endif %}>
+                {{ lang }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {# Filtre Nationalite #}
+        <div class="filter-group">
+          <label class="filter-label" for="filter-nationalite">Nationalite</label>
+          <select 
+            name="nationalite" 
+            id="filter-nationalite" 
+            class="form-select"
+            onchange="document.getElementById('filters-form').submit()"
+          >
+            <option value="">Toutes les nationalites</option>
+            {% for nat in nationalites %}
+              <option value="{{ nat }}" {% if nationalite_filter == nat %}selected{% endif %}>
+                {{ nat }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+
+      {# Garder le service filter dans le formulaire #}
+      {% if service_filter %}
+        <input type="hidden" name="service" value="{{ service_filter }}">
+      {% endif %}
+
+    </form>
+
+  </section>
+
+
+  {# ─── COMPTEUR DE RESULTATS ─────────────────── #}
+  
+  {% if total_travailleurs > 0 %}
+    <div class="results-count">
+      <strong>{{ total_travailleurs }}</strong> 
+      travailleur{{ total_travailleurs|pluralize }} disponible{{ total_travailleurs|pluralize }}
+    </div>
+  {% endif %}
+
+
+  {# ─── LISTE DES TRAVAILLEURS ────────────────── #}
+  
+  <section class="travailleurs-list">
+
+    {% if page_obj.object_list %}
+
+      {# Afficher chaque travailleur #}
+      {% for travailleur in page_obj.object_list %}
+        {% include 'components/card_travailleur.html' with travailleur=travailleur %}
+      {% endfor %}
+
+      {# Pagination #}
+      {% include 'components/pagination.html' with page_obj=page_obj %}
+
+    {% else %}
+
+     {# Etat vide: aucun resultat #}
+      {% include 'components/empty_state.html' with icon='fa-magnifying-glass' title='Aucun travailleur ne propose ce service pour le moment.' message='Essayez de modifier vos filtres de recherche.' %}
+
+    {% endif %}
+
+  </section>
+
+
+{% endblock %}
+
+
+{# ============================================================
+   CSS specifique a la page Accueil
+   ============================================================ #}
+
+{% block extra_css %}
+<style>
+
+  /* ─── HERO SECTION ──────────────────────────── */
+  
+  .hero-section {
+    text-align: center;
+    padding: var(--space-2xl) 0;
+    margin-bottom: var(--space-xl);
+  }
+
+  .hero-title {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xl);
+  }
+
+  /* Barre de recherche */
+  .hero-search {
+    display: flex;
+    gap: var(--space-sm);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .search-input-wrapper {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 14px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 16px 12px 44px;
+    font-size: 16px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-normal);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring-primary);
+  }
+
+
+  /* ─── FILTRES ───────────────────────────────── */
+  
+  .filters-section {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+  }
+
+  .filter-group {
+    margin-bottom: var(--space-md);
+  }
+
+  .filter-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .filter-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+  }
+
+  /* Chips pour les services */
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .filter-chip {
+    display: inline-block;
+    padding: 6px 14px;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: all var(--transition-normal);
+  }
+
+  .filter-chip:hover {
+    background-color: var(--color-primary-bg);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .filter-chip.is-active {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--text-white);
+  }
+
+  /* Row pour Langue + Nationalite */
+  .filter-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border-light);
+  }
+
+
+  /* ─── COMPTEUR ──────────────────────────────── */
+  
+  .results-count {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-md);
+  }
+
+  .results-count strong {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+
+  /* ─── LISTE TRAVAILLEURS ────────────────────── */
+  
+  .travailleurs-list {
+    margin-bottom: var(--space-2xl);
+  }
+
+
+  /* ─── RESPONSIVE ────────────────────────────── */
+  
+  @media (max-width: 768px) {
+    .hero-title {
+      font-size: 36px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+    }
+
+    .hero-search {
+      flex-direction: column;
+    }
+
+    .filter-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+{% endblock %}

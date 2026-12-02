@@ -1,0 +1,110 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    evaluation.html - Formulaire d'evaluation d'un travailleur
+    Note: 1 a 7 etoiles + commentaire optionnel.
+{% endcomment %}
+
+{% block title %}Donner mon avis - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <a href="{% url 'mes_reservations' %}" class="details-back">
+    <i class="fa-solid fa-arrow-left"></i>
+    Retour aux reservations
+  </a>
+
+  <h1 class="reservation-title">
+    <i class="fa-solid fa-star"></i>
+    Donner mon avis
+  </h1>
+
+  <div class="card details-section">
+    <h2 class="details-section-title">
+      <i class="fa-solid fa-user"></i>
+      Travailleur evalue
+    </h2>
+    <div class="paiement-summary">
+      <div class="paiement-summary-row">
+        <span class="paiement-summary-label">Travailleur</span>
+        <span class="paiement-summary-value">{{ reservation.travailleur.nom }}</span>
+      </div>
+      <div class="paiement-summary-row">
+        <span class="paiement-summary-label">Service</span>
+        <span class="paiement-summary-value">{{ reservation.service.nom }}</span>
+      </div>
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'evaluation' reservation.id %}">
+    {% csrf_token %}
+
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-star"></i>
+        Votre note
+      </h2>
+      <p class="evaluation-info">
+        Notez la qualite du service de 1 (tres mauvais) a 7 (excellent)
+      </p>
+
+      <div class="star-rating">
+        <input type="radio" name="note" value="7" id="star7" required>
+        <label for="star7" title="Excellent"><i class="fa-solid fa-star"></i></label>
+
+        <input type="radio" name="note" value="6" id="star6" required>
+        <label for="star6" title="Tres bon"><i class="fa-solid fa-star"></i></label>
+
+        <input type="radio" name="note" value="5" id="star5" required>
+        <label for="star5" title="Bon"><i class="fa-solid fa-star"></i></label>
+
+        <input type="radio" name="note" value="4" id="star4" required>
+        <label for="star4" title="Moyen"><i class="fa-solid fa-star"></i></label>
+
+        <input type="radio" name="note" value="3" id="star3" required>
+        <label for="star3" title="Passable"><i class="fa-solid fa-star"></i></label>
+
+        <input type="radio" name="note" value="2" id="star2" required>
+        <label for="star2" title="Mauvais"><i class="fa-solid fa-star"></i></label>
+
+        <input type="radio" name="note" value="1" id="star1" required>
+        <label for="star1" title="Tres mauvais"><i class="fa-solid fa-star"></i></label>
+      </div>
+    </div>
+
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-comment"></i>
+        Commentaire
+      </h2>
+      <div class="form-group">
+        <label for="commentaire" class="form-label">
+          Decrivez votre experience
+          <span class="form-optional">(optionnel)</span>
+        </label>
+        <textarea
+          id="commentaire"
+          name="commentaire"
+          class="form-input evaluation-textarea"
+          rows="5"
+          placeholder="Partagez votre experience avec ce travailleur..."
+          maxlength="1000"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="details-action">
+      <button type="submit" class="btn btn-primary btn-block btn-lg">
+        <i class="fa-solid fa-paper-plane"></i>
+        Envoyer mon evaluation
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

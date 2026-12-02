@@ -1,0 +1,108 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    reservation_nouvelle.html - Page de creation de reservation
+    CLIENT choisit un service du travailleur et confirme.
+{% endcomment %}
+
+{% block title %}Reservation - {{ travailleur.nom }} - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <a href="{% url 'details_travailleur' travailleur.id %}" class="details-back">
+    <i class="fa-solid fa-arrow-left"></i>
+    Retour aux details
+  </a>
+
+  <h1 class="reservation-title">
+    <i class="fa-solid fa-calendar-plus"></i>
+    Nouvelle reservation
+  </h1>
+
+  <div class="card details-section">
+    <h2 class="details-section-title">
+      <i class="fa-solid fa-user"></i>
+      Travailleur selectionne
+    </h2>
+    <div class="reservation-travailleur-info">
+      <div class="reservation-info-item">
+        <strong>Nom:</strong> {{ travailleur.nom }}
+      </div>
+      {% if travailleur.nationalite %}
+        <div class="reservation-info-item">
+          <strong>Nationalite:</strong> {{ travailleur.nationalite }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'reservation_nouvelle' travailleur.id %}">
+    {% csrf_token %}
+
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-toolbox"></i>
+        Choisissez le service
+      </h2>
+
+      <div class="services-info-banner">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>
+          Vous payez uniquement les <strong>frais bureau</strong>.
+          Le tarif du travailleur est indicatif et a negocier directement avec lui.
+        </p>
+      </div>
+
+      <div class="service-options">
+        {% for ts in services_proposes %}
+          <label class="service-option">
+            <input
+              type="radio"
+              name="service_id"
+              value="{{ ts.service.id }}"
+              required
+            >
+            <div class="service-option-content">
+              <div class="service-option-header">
+                <span class="service-option-name">{{ ts.service.nom }}</span>
+              </div>
+              {% if ts.service.description %}
+                <p class="service-option-desc">{{ ts.service.description }}</p>
+              {% endif %}
+              <div class="service-option-prices">
+                <div class="price-row price-indicatif">
+                  <span class="price-label">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Tarif indicatif
+                  </span>
+                  <span class="price-value">~{{ ts.prix_moyen|floatformat:0 }} MRU</span>
+                </div>
+                <div class="price-row price-bureau">
+                  <span class="price-label">
+                    <i class="fa-solid fa-wallet"></i>
+                    Frais bureau (a payer)
+                  </span>
+                  <span class="price-value">{{ ts.service.prix_service|floatformat:0 }} MRU</span>
+                </div>
+              </div>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="details-action">
+      <button type="submit" class="btn btn-primary btn-block btn-lg">
+        <i class="fa-solid fa-check"></i>
+        Confirmer la reservation
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

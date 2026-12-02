@@ -1,0 +1,67 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Agents - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item is-current">Agents</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <h1 class="page-title">Gestion des agents</h1>
+  <a href="{% url 'agent_nouveau' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i>
+    Ajouter un agent
+  </a>
+</div>
+
+<div class="card">
+  {% if agents %}
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Nom d'utilisateur</th>
+            <th>Telephone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in agents %}
+            <tr>
+              <td><strong>{{ a.username }}</strong></td>
+              <td>{{ a.phone|default:"-" }}</td>
+              <td>
+                <div class="admin-row-actions">
+                  <a href="{% url 'agent_modifier' a.id %}"
+                     class="btn btn-sm btn-secondary"
+                     title="Modifier">
+                    <i class="fa-solid fa-pen"></i>
+                  </a>
+                  <form method="POST"
+                        action="{% url 'agent_supprimer' a.id %}"
+                        class="inline-form"
+                        onsubmit="return confirm('Supprimer l\'agent {{ a.username }} ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/empty_state.html' with icon='fa-user-tie' title='Aucun agent' message='Cliquez sur "Ajouter un agent" pour commencer.' %}
+  {% endif %}
+</div>
+
+{% endblock %}

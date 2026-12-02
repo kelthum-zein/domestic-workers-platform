@@ -1,0 +1,188 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% comment %}
+    travailleur_form.html - Formulaire d'ajout/modification d'un travailleur.
+    Utilise pour les deux modes (creation et edition) via la variable is_edit.
+{% endcomment %}
+
+{% block title %}
+  {% if is_edit %}Modifier {{ travailleur.nom }}{% else %}Nouveau travailleur{% endif %} - Khidmatak Admin
+{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item">
+    <a href="{% url 'travailleurs_liste' %}">Travailleurs</a>
+  </li>
+  <li class="breadcrumb-item is-current">
+    {% if is_edit %}Modifier{% else %}Nouveau{% endif %}
+  </li>
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'travailleurs_liste' %}" class="details-back">
+  <i class="fa-solid fa-arrow-left"></i>
+  Retour a la liste
+</a>
+
+<div class="page-header">
+  <h1 class="page-title">
+    {% if is_edit %}
+      Modifier le travailleur
+    {% else %}
+      Ajouter un travailleur
+    {% endif %}
+  </h1>
+</div>
+
+<form method="POST">
+  {% csrf_token %}
+
+  <div class="card admin-section">
+    <h2 class="admin-section-title">
+      <i class="fa-solid fa-user"></i>
+      Informations de base
+    </h2>
+
+    <div class="form-group">
+      <label for="nom" class="form-label">Nom complet *</label>
+      <input type="text" id="nom" name="nom" class="form-input" required
+             maxlength="100"
+             value="{% if form_data %}{{ form_data.nom }}{% else %}{{ travailleur.nom|default:'' }}{% endif %}">
+    </div>
+
+    <div class="form-group">
+      <label for="nationalite" class="form-label">
+        Nationalite
+        <span class="form-optional">(optionnel)</span>
+      </label>
+      <input type="text" id="nationalite" name="nationalite" class="form-input"
+             maxlength="50"
+             value="{% if form_data %}{{ form_data.nationalite|default:'' }}{% else %}{{ travailleur.nationalite|default:'' }}{% endif %}">
+    </div>
+
+    <div class="form-group">
+      <label for="telephone" class="form-label">
+        Telephone (8 chiffres)
+        <span class="form-optional">(optionnel - non visible publiquement)</span>
+      </label>
+      <input type="tel" id="telephone" name="telephone" class="form-input"
+             maxlength="8" pattern="[0-9]{8}"
+             placeholder="22XXXXXX"
+             value="{% if form_data %}{{ form_data.telephone|default:'' }}{% else %}{{ travailleur.telephone|default:'' }}{% endif %}">
+    </div>
+
+    <div class="form-group">
+  <label for="statut" class="form-label">Statut *</label>
+
+  <select id="statut" name="statut" class="form-input" required>
+
+    <option value="DISPONIBLE"
+      {% if form_data %}
+        {% if form_data.statut == 'DISPONIBLE' %}selected{% endif %}
+      {% elif is_edit %}
+        {% if travailleur.statut == 'DISPONIBLE' %}selected{% endif %}
+      {% else %}
+        selected
+      {% endif %}
+    >
+      Disponible
+    </option>
+
+    <option value="RESERVE"
+      {% if form_data %}
+        {% if form_data.statut == 'RESERVE' %}selected{% endif %}
+      {% elif is_edit and travailleur.statut == 'RESERVE' %}
+        selected
+      {% endif %}
+    >
+      Reserve
+    </option>
+
+    <option value="INDISPONIBLE"
+      {% if form_data %}
+        {% if form_data.statut == 'INDISPONIBLE' %}selected{% endif %}
+      {% elif is_edit and travailleur.statut == 'INDISPONIBLE' %}
+        selected
+      {% endif %}
+    >
+      Indisponible
+    </option>
+
+  </select>
+</div>
+
+    <div class="form-group">
+      <label for="langues" class="form-label">
+        Langues parlees
+        <span class="form-optional">(separees par virgules)</span>
+      </label>
+      <input type="text" id="langues" name="langues" class="form-input"
+             placeholder="Francais, Arabe, Wolof"
+             value="{% if form_data %}{{ form_data.langues|default:'' }}{% else %}{{ travailleur.langues|default:'' }}{% endif %}">
+    </div>
+
+    <div class="form-group">
+      <label for="experience" class="form-label">
+        Experience
+        <span class="form-optional">(optionnel)</span>
+      </label>
+      <textarea id="experience" name="experience" class="form-input evaluation-textarea"
+                rows="4"
+                placeholder="Decrivez l'experience du travailleur...">{% if form_data %}{{ form_data.experience|default:'' }}{% else %}{{ travailleur.experience|default:'' }}{% endif %}</textarea>
+    </div>
+  </div>
+
+  <div class="card admin-section">
+    <h2 class="admin-section-title">
+      <i class="fa-solid fa-toolbox"></i>
+      Services proposes
+    </h2>
+    <p class="services-helper-text">
+      Cochez les services et indiquez le tarif moyen indicatif pour chacun (en MRU).
+    </p>
+
+    {% if services_data %}
+      <div class="services-checklist">
+        {% for sd in services_data %}
+          <div class="service-row">
+            <label class="service-checkbox">
+              <input type="checkbox"
+                     name="service_{{ sd.service.id }}"
+                     {% if sd.is_assigned %}checked{% endif %}>
+              <span>{{ sd.service.nom }}</span>
+            </label>
+            <div class="service-price-wrapper">
+              <input type="number"
+                     name="prix_{{ sd.service.id }}"
+                     class="form-input service-price"
+                     value="{{ sd.prix_moyen|default:'' }}"
+                     placeholder="Tarif (MRU)"
+                     min="0"
+                     step="100">
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="services-info-banner">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>Aucun service disponible. Vous pourrez en creer dans la section Services.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="details-action">
+    <button type="submit" class="btn btn-primary btn-block btn-lg">
+      <i class="fa-solid fa-floppy-disk"></i>
+      {% if is_edit %}Enregistrer les modifications{% else %}Creer le travailleur{% endif %}
+    </button>
+  </div>
+
+</form>
+
+{% endblock %}

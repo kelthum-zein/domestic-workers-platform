@@ -1,0 +1,222 @@
+/* ============================================================
+   variables.css — Khidmatak Design System
+   ============================================================
+   Définit toutes les variables CSS du projet:
+   - Couleurs (palette Forest & Earth)
+   - Espacements (Spacing system)
+   - Bordures et arrondis (Border-radius)
+   - Ombres (Shadows)
+   - Transitions
+   - Variables de layout
+   
+   Ce fichier doit etre importe en premier dans main.css
+   ============================================================ */
+
+
+:root {
+
+  /* ============================================================
+     1. COULEURS PRINCIPALES
+     ============================================================ */
+
+  /* Vert Foret (Primary)
+     Usage: Logo, boutons principaux, navbar active, liens importants */
+  --color-primary:           #166534;
+  --color-primary-hover:     #15803D;
+  --color-primary-light:     #22C55E;
+  --color-primary-bg:        #F0FDF4;
+
+  /* Sable (Secondary)
+     Usage: Boutons CTA (Reserver), highlights, badges importants */
+  --color-secondary:         #D97706;
+  --color-secondary-hover:   #B45309;
+  --color-secondary-light:   #FBBF24;
+  --color-secondary-bg:      #FFFBEB;
+
+
+  /* ============================================================
+     2. ARRIERE-PLANS
+     ============================================================ */
+
+  /* Fond principal du site (creme) */
+  --bg-main:                 #FEFCE8;
+
+  /* Cartes, formulaires, modals, tables */
+  --bg-card:                 #FFFFFF;
+
+  /* Sidebar de l'administration (vert sombre) */
+  --bg-sidebar:              #14532D;
+
+  /* Fond hover/active discret */
+  --bg-hover:                #F5F5F4;
+
+
+  /* ============================================================
+     3. TEXTES
+     ============================================================ */
+
+  /* Texte principal (titres, contenu important) */
+  --text-primary:            #1C1917;
+
+  /* Texte secondaire (descriptions, placeholders) */
+  --text-secondary:          #78716C;
+
+  /* Texte tres clair (captions, info discrete) */
+  --text-light:              #A8A29E;
+
+  /* Texte blanc (sur fonds sombres) */
+  --text-white:              #FFFFFF;
+
+
+  /* ============================================================
+     4. COULEURS DE STATUT
+     ============================================================ */
+
+  /* Success
+     Usage: DISPONIBLE, CONFIRMEE, VALIDE, TERMINEE */
+  --color-success:           #16A34A;
+  --color-success-bg:        #DCFCE7;
+  --color-success-text:      #166534;
+
+  /* Warning
+     Usage: EN_ATTENTE, A evaluer, alertes douces */
+  --color-warning:           #EA580C;
+  --color-warning-bg:        #FED7AA;
+  --color-warning-text:      #C2410C;
+
+  /* Danger
+     Usage: ANNULEE, REFUSE, INDISPONIBLE, Supprimer */
+  --color-danger:            #DC2626;
+  --color-danger-bg:         #FEE2E2;
+  --color-danger-text:       #991B1B;
+  --color-danger-hover:      #B91C1C;
+
+  /* Info
+     Usage: Messages d'information uniquement (pas pour les statuts) */
+  --color-info:              #0891B2;
+  --color-info-bg:           #CFFAFE;
+  --color-info-text:         #155E75;
+
+
+  /* ============================================================
+     5. BORDURES
+     ============================================================ */
+
+  /* Bordure legere (separateurs discrets) */
+  --border-light:            #E7E5E4;
+
+  /* Bordure standard (inputs, cards) */
+  --border-medium:           #D6D3D1;
+
+  /* Bordure foncee (accents) */
+  --border-dark:             #A8A29E;
+
+
+  /* ============================================================
+     6. BORDER RADIUS
+     ============================================================ */
+
+  --radius-sm:               4px;       /* Badges, petits elements */
+  --radius-md:               8px;       /* Boutons, inputs */
+  --radius-lg:               12px;      /* Cards, tables */
+  --radius-xl:               16px;      /* Modals */
+  --radius-full:             9999px;    /* Pills, avatars ronds */
+
+
+  /* ============================================================
+     7. ESPACEMENTS (SPACING SYSTEM)
+     ============================================================
+     Base: 4px
+     Chaque niveau est un multiple de 4
+     ============================================================ */
+
+  --space-xs:                4px;
+  --space-sm:                8px;
+  --space-md:                16px;
+  --space-lg:                24px;
+  --space-xl:                32px;
+  --space-2xl:               48px;
+  --space-3xl:               64px;
+
+
+  /* ============================================================
+     8. OMBRES (SHADOWS)
+     ============================================================
+     Du plus discret au plus prononce
+     ============================================================ */
+
+  /* Ombre tres legere (inputs au focus, separateurs) */
+  --shadow-xs:               0 1px 2px rgba(0, 0, 0, 0.05);
+
+  /* Ombre legere (cards standards) */
+  --shadow-sm:               0 1px 3px rgba(0, 0, 0, 0.05),
+                             0 1px 2px rgba(0, 0, 0, 0.03);
+
+  /* Ombre moyenne (cards au hover, dropdowns) */
+  --shadow-md:               0 4px 6px rgba(0, 0, 0, 0.07),
+                             0 2px 4px rgba(0, 0, 0, 0.04);
+
+  /* Ombre forte (modals, popovers) */
+  --shadow-lg:               0 10px 15px rgba(0, 0, 0, 0.10),
+                             0 4px 6px rgba(0, 0, 0, 0.05);
+
+  /* Ombre tres forte (elements flottants) */
+  --shadow-xl:               0 20px 25px rgba(0, 0, 0, 0.10),
+                             0 10px 10px rgba(0, 0, 0, 0.04);
+
+
+  /* ============================================================
+     9. OMBRES DE FOCUS (BOX-SHADOW POUR INPUTS)
+     ============================================================ */
+
+  /* Focus sur input normal (vert) */
+  --focus-ring-primary:      0 0 0 3px rgba(22, 101, 52, 0.15);
+
+  /* Focus sur input en erreur (rouge) */
+  --focus-ring-danger:       0 0 0 3px rgba(220, 38, 38, 0.15);
+
+
+  /* ============================================================
+     10. TRANSITIONS
+     ============================================================ */
+
+  --transition-fast:         0.15s ease-out;
+  --transition-normal:       0.2s ease-out;
+  --transition-slow:         0.3s ease-out;
+
+
+  /* ============================================================
+     11. VARIABLES DE LAYOUT
+     ============================================================ */
+
+  /* Hauteur des navbars */
+  --navbar-public-height:    70px;
+  --navbar-admin-height:     60px;
+
+  /* Largeur de la sidebar admin */
+  --sidebar-width:           250px;
+
+  /* Hauteur du footer public */
+  --footer-height:           100px;
+
+  /* Largeur maximale du contenu (Layout public) */
+  --content-max-width:       1200px;
+
+
+  /* ============================================================
+     12. Z-INDEX
+     ============================================================
+     Pour gerer la superposition des elements
+     ============================================================ */
+
+  --z-base:                  1;
+  --z-dropdown:              10;
+  --z-sticky:                20;
+  --z-sidebar:               30;
+  --z-navbar:                40;
+  --z-modal-backdrop:        50;
+  --z-modal:                 60;
+  --z-toast:                 70;
+  --z-splash:                100;
+
+}

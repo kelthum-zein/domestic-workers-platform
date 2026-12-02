@@ -1,0 +1,240 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% comment %}
+    dashboard.html - Tableau de bord pour AGENT et ADMIN
+{% endcomment %}
+
+{% block title %}Tableau de bord - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item is-current">
+    <i class="fa-solid fa-chart-line"></i>
+    Tableau de bord
+  </li>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Tableau de bord</h1>
+  <p class="page-subtitle">Bienvenue {{ user.username }} ({{ user.get_role_display }})</p>
+</div>
+
+{% if user.role == 'AGENT' %}
+
+  <div class="stats-grid">
+
+    <a href="{% url 'paiements_liste' %}?statut=EN_ATTENTE" class="stat-card stat-warning">
+      <div class="stat-icon">
+        <i class="fa-solid fa-money-bill-wave"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ paiements_en_attente_count }}</div>
+        <div class="stat-label">Paiements en attente</div>
+      </div>
+    </a>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-clipboard-list"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ reservations_en_attente_count }}</div>
+        <div class="stat-label">Reservations en attente</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-users"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ travailleurs_total }}</div>
+        <div class="stat-label">Travailleurs</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-toolbox"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ services_total }}</div>
+        <div class="stat-label">Services</div>
+      </div>
+    </div>
+
+  </div>
+
+  {% if paiements_recents %}
+  <div class="card admin-section">
+    <h2 class="admin-section-title">
+      <i class="fa-solid fa-clock"></i>
+      Paiements recents a valider
+    </h2>
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Travailleur</th>
+            <th>Service</th>
+            <th>Montant</th>
+            <th>Methode</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in paiements_recents %}
+            <tr>
+              <td>{{ p.reservation.client.user.username }}</td>
+              <td>{{ p.reservation.travailleur.nom }}</td>
+              <td>{{ p.reservation.service.nom }}</td>
+              <td><strong>{{ p.montant|floatformat:0 }} MRU</strong></td>
+              <td>{{ p.get_methode_display }}</td>
+              <td>
+                <a href="{% url 'paiement_detail' p.id %}" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-eye"></i>
+                  Voir
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+{% elif user.role == 'ADMIN' %}
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-user-tie"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ agents_count }}</div>
+        <div class="stat-label">Agents</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-user"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ clients_count }}</div>
+        <div class="stat-label">Clients</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-users"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ travailleurs_count }}</div>
+        <div class="stat-label">Travailleurs</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-toolbox"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ services_count }}</div>
+        <div class="stat-label">Services</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fa-solid fa-clipboard-list"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ reservations_count }}</div>
+        <div class="stat-label">Reservations</div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+      <div class="stat-icon">
+        <i class="fa-solid fa-money-bill-wave"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ revenue_total|floatformat:0 }}</div>
+        <div class="stat-label">Revenue total (MRU)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card admin-section">
+    <h2 class="admin-section-title">
+      <i class="fa-solid fa-trophy"></i>
+      Top 5 Travailleurs (par reservations terminees)
+    </h2>
+    {% if top_travailleurs %}
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width: 80px;">Rang</th>
+              <th>Travailleur</th>
+              <th>Reservations terminees</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in top_travailleurs %}
+              <tr>
+                <td><strong>#{{ forloop.counter }}</strong></td>
+                <td>{{ t.nom }}</td>
+                <td><strong>{{ t.nb_reservations }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include 'components/empty_state.html' with icon='fa-trophy' title='Pas encore de donnees' message='Aucune reservation terminee pour le moment.' %}
+    {% endif %}
+  </div>
+
+  <div class="card admin-section">
+    <h2 class="admin-section-title">
+      <i class="fa-solid fa-toolbox"></i>
+      Top 3 Services (par reservations terminees)
+    </h2>
+    {% if top_services %}
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width: 80px;">Rang</th>
+              <th>Service</th>
+              <th>Reservations terminees</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in top_services %}
+              <tr>
+                <td><strong>#{{ forloop.counter }}</strong></td>
+                <td>{{ s.nom }}</td>
+                <td><strong>{{ s.nb_reservations }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include 'components/empty_state.html' with icon='fa-toolbox' title='Pas encore de donnees' message='Aucun service utilise dans des reservations terminees.' %}
+    {% endif %}
+  </div>
+
+{% endif %}
+
+{% endblock %}

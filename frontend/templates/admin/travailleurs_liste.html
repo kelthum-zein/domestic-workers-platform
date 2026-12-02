@@ -1,0 +1,92 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Travailleurs - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item is-current">Travailleurs</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <h1 class="page-title">Gestion des travailleurs</h1>
+  <a href="{% url 'travailleur_nouveau' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i>
+    Ajouter un travailleur
+  </a>
+</div>
+
+<div class="admin-filters">
+  <a href="{% url 'travailleurs_liste' %}" class="filter-tab {% if not statut_actuel %}is-active{% endif %}">
+    <i class="fa-solid fa-list"></i>
+    Tous
+  </a>
+  <a href="?statut=DISPONIBLE" class="filter-tab {% if statut_actuel == 'DISPONIBLE' %}is-active{% endif %}">
+    <i class="fa-solid fa-circle-check"></i>
+    Disponibles
+  </a>
+  <a href="?statut=RESERVE" class="filter-tab {% if statut_actuel == 'RESERVE' %}is-active{% endif %}">
+    <i class="fa-solid fa-clock"></i>
+    Reserves
+  </a>
+  <a href="?statut=INDISPONIBLE" class="filter-tab {% if statut_actuel == 'INDISPONIBLE' %}is-active{% endif %}">
+    <i class="fa-solid fa-circle-xmark"></i>
+    Indisponibles
+  </a>
+</div>
+
+<div class="card">
+  {% if travailleurs %}
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Nationalite</th>
+            <th>Telephone</th>
+            <th>Services</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in travailleurs %}
+            <tr>
+              <td><strong>{{ t.nom }}</strong></td>
+              <td>{{ t.nationalite|default:"-" }}</td>
+              <td>{{ t.telephone|default:"-" }}</td>
+              <td>{{ t.services_proposes.count }}</td>
+              <td>{% include 'components/badge_statut.html' with statut=t.statut %}</td>
+              <td>
+                <div class="admin-row-actions">
+                  <a href="{% url 'travailleur_modifier' t.id %}"
+                     class="btn btn-sm btn-secondary"
+                     title="Modifier">
+                    <i class="fa-solid fa-pen"></i>
+                  </a>
+                  <form method="POST"
+                        action="{% url 'travailleur_supprimer' t.id %}"
+                        class="inline-form"
+                        onsubmit="return confirm('Supprimer le travailleur {{ t.nom }} ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/empty_state.html' with icon='fa-users' title='Aucun travailleur' message='Cliquez sur "Ajouter un travailleur" pour commencer.' %}
+  {% endif %}
+</div>
+
+{% endblock %}

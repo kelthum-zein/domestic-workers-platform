@@ -1,0 +1,105 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Moderation Evaluations - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item is-current">Evaluations</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Moderation des evaluations</h1>
+  <p class="page-subtitle">Cacher les evaluations inappropriees ou les republier</p>
+</div>
+
+<div class="admin-filters">
+  <a href="?filter=ALL" class="filter-tab {% if filter_actuel == 'ALL' %}is-active{% endif %}">
+    <i class="fa-solid fa-list"></i>
+    Toutes
+  </a>
+  <a href="?filter=PUBLISHED" class="filter-tab {% if filter_actuel == 'PUBLISHED' %}is-active{% endif %}">
+    <i class="fa-solid fa-circle-check"></i>
+    Publiees
+  </a>
+  <a href="?filter=HIDDEN" class="filter-tab {% if filter_actuel == 'HIDDEN' %}is-active{% endif %}">
+    <i class="fa-solid fa-eye-slash"></i>
+    Cachees
+  </a>
+</div>
+
+<div class="card">
+  {% if evaluations %}
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Travailleur</th>
+            <th>Note</th>
+            <th>Commentaire</th>
+            <th>Date</th>
+            <th>Etat</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in evaluations %}
+            <tr>
+              <td>{{ e.client.user.username }}</td>
+              <td><strong>{{ e.travailleur.nom }}</strong></td>
+              <td>
+                <span class="rating-cell">
+                  <i class="fa-solid fa-star" style="color: var(--color-secondary);"></i>
+                  <strong>{{ e.note }}/7</strong>
+                </span>
+              </td>
+              <td>{{ e.commentaire|truncatechars:80|default:"-" }}</td>
+              <td>{{ e.date_creation|date:"d/m/Y" }}</td>
+              <td>
+                {% if e.est_publie %}
+                  <span style="color: var(--color-primary); font-weight: 600;">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Publiee
+                  </span>
+                {% else %}
+                  <span style="color: var(--text-secondary); font-weight: 600;">
+                    <i class="fa-solid fa-eye-slash"></i>
+                    Cachee
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="POST"
+                      action="{% url 'evaluation_toggle' e.id %}"
+                      class="inline-form"
+                      onsubmit="return confirm('{% if e.est_publie %}Cacher cette evaluation ?{% else %}Republier cette evaluation ?{% endif %}');">
+                  {% csrf_token %}
+                  {% if e.est_publie %}
+                    <button type="submit" class="btn btn-sm btn-danger" title="Cacher">
+                      <i class="fa-solid fa-eye-slash"></i>
+                      Cacher
+                    </button>
+                  {% else %}
+                    <button type="submit" class="btn btn-sm btn-primary" title="Republier">
+                      <i class="fa-solid fa-eye"></i>
+                      Publier
+                    </button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/empty_state.html' with icon='fa-star' title='Aucune evaluation' message='Aucune evaluation dans cette categorie.' %}
+  {% endif %}
+</div>
+
+{% endblock %}

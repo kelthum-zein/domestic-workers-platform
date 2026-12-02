@@ -1,0 +1,49 @@
+{% comment %}
+    modal_confirm.html - Modal de confirmation reutilisable
+    Usage: openConfirmModal('Titre', 'Message', callback);
+{% endcomment %}
+
+<div class="modal" id="confirmModal">
+  <div class="modal-overlay" onclick="closeConfirmModal()"></div>
+
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title" id="confirmModalTitle">Confirmer</h3>
+      <button class="modal-close" onclick="closeConfirmModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p id="confirmModalMessage">Etes-vous sur ?</p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirmModal()">Annuler</button>
+      <button class="btn btn-danger" id="confirmModalBtn">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let confirmCallback = null;
+
+  function openConfirmModal(title, message, callback) {
+    document.getElementById('confirmModalTitle').textContent = title || 'Confirmer';
+    document.getElementById('confirmModalMessage').textContent = message || 'Etes-vous sur ?';
+    document.getElementById('confirmModal').classList.add('is-open');
+    confirmCallback = callback;
+  }
+
+  function closeConfirmModal() {
+    document.getElementById('confirmModal').classList.remove('is-open');
+    confirmCallback = null;
+  }
+
+  document.getElementById('confirmModalBtn').addEventListener('click', function() {
+    if (confirmCallback) {
+      confirmCallback();
+    }
+    closeConfirmModal();
+  });
+</script>

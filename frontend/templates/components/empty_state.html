@@ -1,0 +1,23 @@
+{% comment %}
+    empty_state.html - Etat vide (aucune donnee)
+{% endcomment %}
+
+<div class="empty-state">
+
+  <div class="empty-state-icon">
+    <i class="fa-solid {% if icon %}{{ icon }}{% else %}fa-folder-open{% endif %}"></i>
+  </div>
+
+  <h3 class="empty-state-title">
+    {% if title %}{{ title }}{% else %}Aucune donnee{% endif %}
+  </h3>
+
+  {% if message %}
+    <p class="empty-state-message">{{ message }}</p>
+  {% endif %}
+
+  {% if action_url and action_label %}
+    <a href="{{ action_url }}" class="btn btn-primary">{{ action_label }}</a>
+  {% endif %}
+
+</div>

@@ -1,0 +1,247 @@
+/* ============================================================
+   main.css — Khidmatak Design System
+   ============================================================
+   Ce fichier est le point d'entree unique pour le CSS.
+   Il importe tous les fichiers CSS dans le bon ordre,
+   et ajoute des classes utilitaires generales.
+   
+   Ordre d'import (IMPORTANT):
+   1. variables.css   → les variables CSS de base
+   2. typography.css  → les polices et tailles de texte
+   3. components.css  → les composants (boutons, cards, etc.)
+   4. layouts.css     → les structures (sidebar, navbar, etc.)
+   
+   Dans les pages HTML, on charge UNIQUEMENT ce fichier:
+   <link rel="stylesheet" href="{% static 'css/main.css' %}">
+   ============================================================ */
+
+
+/* ============================================================
+   1. IMPORTS (ORDRE IMPORTANT)
+   ============================================================ */
+
+@import url('variables.css');
+@import url('typography.css');
+@import url('components.css');
+@import url('layouts.css');
+
+
+/* ============================================================
+   2. CONTAINER GENERAL
+   ============================================================
+   Centre le contenu avec une largeur maximale
+   ============================================================ */
+
+.container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+
+/* ============================================================
+   3. FLEXBOX UTILITIES
+   ============================================================
+   Classes rapides pour Flexbox
+   ============================================================ */
+
+.flex {
+  display: flex;
+}
+
+.flex-column {
+  flex-direction: column;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+
+/* ============================================================
+   4. GAP UTILITIES (ESPACEMENTS ENTRE ELEMENTS)
+   ============================================================ */
+
+.gap-xs {
+  gap: var(--space-xs);
+}
+
+.gap-sm {
+  gap: var(--space-sm);
+}
+
+.gap-md {
+  gap: var(--space-md);
+}
+
+.gap-lg {
+  gap: var(--space-lg);
+}
+
+.gap-xl {
+  gap: var(--space-xl);
+}
+
+
+/* ============================================================
+   5. MARGIN UTILITIES
+   ============================================================
+   Pour ajouter des espaces rapidement
+   ============================================================ */
+
+/* Margin-bottom */
+.mb-xs { margin-bottom: var(--space-xs); }
+.mb-sm { margin-bottom: var(--space-sm); }
+.mb-md { margin-bottom: var(--space-md); }
+.mb-lg { margin-bottom: var(--space-lg); }
+.mb-xl { margin-bottom: var(--space-xl); }
+
+/* Margin-top */
+.mt-xs { margin-top: var(--space-xs); }
+.mt-sm { margin-top: var(--space-sm); }
+.mt-md { margin-top: var(--space-md); }
+.mt-lg { margin-top: var(--space-lg); }
+.mt-xl { margin-top: var(--space-xl); }
+
+
+/* ============================================================
+   6. PADDING UTILITIES
+   ============================================================ */
+
+.p-sm { padding: var(--space-sm); }
+.p-md { padding: var(--space-md); }
+.p-lg { padding: var(--space-lg); }
+.p-xl { padding: var(--space-xl); }
+
+
+/* ============================================================
+   7. DISPLAY UTILITIES
+   ============================================================ */
+
+.hidden {
+  display: none !important;
+}
+
+.block {
+  display: block;
+}
+
+.inline-block {
+  display: inline-block;
+}
+
+
+/* ============================================================
+   8. WIDTH UTILITIES
+   ============================================================ */
+
+.w-full {
+  width: 100%;
+}
+
+.w-auto {
+  width: auto;
+}
+
+
+/* ============================================================
+   9. ROUNDED CORNERS UTILITIES
+   ============================================================ */
+
+.rounded-sm { border-radius: var(--radius-sm); }
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-xl { border-radius: var(--radius-xl); }
+.rounded-full { border-radius: var(--radius-full); }
+
+
+/* ============================================================
+   10. SHADOWS UTILITIES
+   ============================================================ */
+
+.shadow-xs { box-shadow: var(--shadow-xs); }
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+
+/* ============================================================
+   11. DIVIDER
+   ============================================================
+   Ligne horizontale pour separer des sections
+   ============================================================ */
+
+.divider {
+  height: 1px;
+  background-color: var(--border-light);
+  margin: var(--space-lg) 0;
+  border: none;
+}
+
+
+/* ============================================================
+   12. SCROLLBAR PERSONNALISEE (OPTIONNEL)
+   ============================================================
+   Scrollbar plus elegante (fonctionne sur Chrome/Edge/Safari)
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+
+/* ============================================================
+   13. SELECTION DE TEXTE
+   ============================================================
+   Couleur quand l'utilisateur selectionne du texte
+   ============================================================ */
+
+::selection {
+  background-color: var(--color-primary);
+  color: var(--text-white);
+}

@@ -1,0 +1,245 @@
+/* ============================================================
+   typography.css — Khidmatak Design System
+   ============================================================
+   Definit toutes les regles typographiques du projet:
+   - Polices: Inter (Latin) + Cairo (Arabe)
+   - Tailles des titres H1 a H4
+   - Tailles du texte (body, small, xsmall)
+   - Poids des polices (weights)
+   - Classes utilitaires pour le texte
+   ============================================================ */
+
+
+/* ============================================================
+   1. IMPORT DES POLICES GOOGLE FONTS
+   ============================================================
+   Inter: pour le francais et l'anglais
+   Cairo: pour l'arabe
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap');
+
+
+/* ============================================================
+   2. RESET DE BASE
+   ============================================================
+   Reset minimal pour eviter les surprises entre navigateurs
+   ============================================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+
+/* ============================================================
+   3. REGLE DE BASE (BODY)
+   ============================================================
+   Police par defaut: Inter
+   Taille par defaut: 16px
+   Couleur par defaut: text-primary
+   ============================================================ */
+
+body {
+  font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+/* ============================================================
+   4. TITRES (H1 a H4)
+   ============================================================
+   H1: titre principal de la page
+   H2: titre de section
+   H3: titre de sous-section
+   H4: titre de carte/composant
+   ============================================================ */
+
+h1, h2, h3, h4 {
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin: 0;
+}
+
+h1 {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+h4 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   5. PARAGRAPHES ET TEXTE
+   ============================================================ */
+
+p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+
+/* ============================================================
+   6. LIENS
+   ============================================================ */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-normal);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+
+/* ============================================================
+   7. CLASSES UTILITAIRES POUR LES TAILLES
+   ============================================================
+   Pour appliquer une taille specifique a un element
+   ============================================================ */
+
+.text-large {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.text-base {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.text-small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.text-xsmall {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   8. CLASSES UTILITAIRES POUR LES POIDS
+   ============================================================ */
+
+.font-regular {
+  font-weight: 400;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+
+/* ============================================================
+   9. CLASSES UTILITAIRES POUR LES COULEURS DE TEXTE
+   ============================================================ */
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-light {
+  color: var(--text-light);
+}
+
+.text-white {
+  color: var(--text-white);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+.text-danger {
+  color: var(--color-danger);
+}
+
+.text-info {
+  color: var(--color-info);
+}
+
+
+/* ============================================================
+   10. ALIGNEMENT DU TEXTE
+   ============================================================ */
+
+.text-left {
+  text-align: left;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+
+/* ============================================================
+   11. TRANSFORMATIONS DU TEXTE
+   ============================================================ */
+
+.text-uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.text-capitalize {
+  text-transform: capitalize;
+}
+
+
+/* ============================================================
+   12. STYLES POUR LE TEXTE TRONQUE
+   ============================================================
+   Coupe le texte avec "..." s'il est trop long
+   ============================================================ */
+
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

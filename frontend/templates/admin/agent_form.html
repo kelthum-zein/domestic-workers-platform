@@ -1,0 +1,91 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% comment %}
+    agent_form.html - Formulaire d'ajout/modification d'un agent.
+{% endcomment %}
+
+{% block title %}
+  {% if is_edit %}Modifier {{ agent.username }}{% else %}Nouvel agent{% endif %} - Khidmatak Admin
+{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item">
+    <a href="{% url 'agents_liste' %}">Agents</a>
+  </li>
+  <li class="breadcrumb-item is-current">
+    {% if is_edit %}Modifier{% else %}Nouveau{% endif %}
+  </li>
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'agents_liste' %}" class="details-back">
+  <i class="fa-solid fa-arrow-left"></i>
+  Retour a la liste
+</a>
+
+<div class="page-header">
+  <h1 class="page-title">
+    {% if is_edit %}
+      Modifier l'agent
+    {% else %}
+      Ajouter un agent
+    {% endif %}
+  </h1>
+</div>
+
+<form method="POST">
+  {% csrf_token %}
+
+  <div class="card admin-section">
+    <h2 class="admin-section-title">
+      <i class="fa-solid fa-user-tie"></i>
+      Informations du compte
+    </h2>
+
+    <div class="form-group">
+      <label for="username" class="form-label">Nom d'utilisateur *</label>
+      <input type="text" id="username" name="username" class="form-input" required
+             maxlength="50"
+             placeholder="Ex: ahmed_agent"
+             value="{% if form_data %}{{ form_data.username }}{% else %}{{ agent.username }}{% endif %}">
+    </div>
+
+    <div class="form-group">
+      <label for="phone" class="form-label">Telephone (8 chiffres) *</label>
+      <input type="tel" id="phone" name="phone" class="form-input" required
+             maxlength="8" pattern="[0-9]{8}"
+             placeholder="22XXXXXX"
+             value="{% if form_data %}{{ form_data.phone }}{% else %}{{ agent.phone|default:'' }}{% endif %}">
+    </div>
+
+    <div class="form-group">
+      <label for="password" class="form-label">
+        Mot de passe
+        {% if is_edit %}
+          <span class="form-optional">(laisser vide pour ne pas changer)</span>
+        {% else %}
+          * <span class="form-optional">(minimum 8 caracteres)</span>
+        {% endif %}
+      </label>
+      <input type="password" id="password" name="password" class="form-input"
+             {% if not is_edit %}required{% endif %}
+             minlength="8"
+             placeholder="{% if is_edit %}Nouveau mot de passe (optionnel){% else %}Mot de passe{% endif %}">
+    </div>
+  </div>
+
+  <div class="details-action">
+    <button type="submit" class="btn btn-primary btn-block btn-lg">
+      <i class="fa-solid fa-floppy-disk"></i>
+      {% if is_edit %}Enregistrer les modifications{% else %}Creer l'agent{% endif %}
+    </button>
+  </div>
+
+</form>
+
+{% endblock %}

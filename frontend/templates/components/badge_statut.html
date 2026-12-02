@@ -1,0 +1,61 @@
+{% comment %}
+    badge_statut.html - Badge colore selon le statut
+{% endcomment %}
+
+{% if statut == 'DISPONIBLE' %}
+  <span class="badge badge-success">
+    <i class="fa-solid fa-circle-check"></i>
+    Disponible
+  </span>
+
+{% elif statut == 'RESERVE' %}
+  <span class="badge badge-warning">
+    <i class="fa-solid fa-bookmark"></i>
+    Reserve
+  </span>
+
+{% elif statut == 'INDISPONIBLE' %}
+  <span class="badge badge-danger">
+    <i class="fa-solid fa-circle-xmark"></i>
+    Indisponible
+  </span>
+
+{% elif statut == 'EN_ATTENTE' %}
+  <span class="badge badge-warning">
+    <i class="fa-solid fa-clock"></i>
+    En attente
+  </span>
+
+{% elif statut == 'CONFIRMEE' %}
+  <span class="badge badge-success">
+    <i class="fa-solid fa-circle-check"></i>
+    Confirmee
+  </span>
+
+{% elif statut == 'TERMINEE' %}
+  <span class="badge badge-success">
+    <i class="fa-solid fa-check-double"></i>
+    Terminee
+  </span>
+
+{% elif statut == 'ANNULEE' %}
+  <span class="badge badge-danger">
+    <i class="fa-solid fa-ban"></i>
+    Annulee
+  </span>
+
+{% elif statut == 'VALIDE' %}
+  <span class="badge badge-success">
+    <i class="fa-solid fa-circle-check"></i>
+    Valide
+  </span>
+
+{% elif statut == 'REFUSE' %}
+  <span class="badge badge-danger">
+    <i class="fa-solid fa-circle-xmark"></i>
+    Refuse
+  </span>
+
+{% else %}
+  <span class="badge badge-info">{{ statut }}</span>
+{% endif %}

@@ -1,0 +1,59 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    notifications.html - Liste des notifications de l'utilisateur
+    Les non-lues sont mises en evidence visuellement.
+{% endcomment %}
+
+{% block title %}Notifications - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <a href="javascript:history.back()" class="details-back">
+    <i class="fa-solid fa-arrow-left"></i>
+    Retour
+  </a>
+
+  <h1 class="reservation-title">
+    <i class="fa-solid fa-bell"></i>
+    Mes notifications
+  </h1>
+
+  {% if notifications %}
+    <div class="notifications-list">
+      {% for notif in notifications %}
+        <div class="notification-item {% if notif.id in unread_ids %}is-unread{% endif %}">
+
+          <div class="notification-icon">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+
+          <div class="notification-content">
+            <h3 class="notification-title">
+              {{ notif.titre }}
+              {% if notif.id in unread_ids %}
+                <span class="notification-badge-new">Nouveau</span>
+              {% endif %}
+            </h3>
+            <p class="notification-message">{{ notif.message|linebreaks }}</p>
+            <span class="notification-date">
+              <i class="fa-regular fa-clock"></i>
+              {{ notif.date_creation|date:"d/m/Y H:i" }}
+            </span>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      {% include 'components/empty_state.html' with icon='fa-bell-slash' title='Aucune notification' message='Vous n avez pas encore recu de notification.' %}
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

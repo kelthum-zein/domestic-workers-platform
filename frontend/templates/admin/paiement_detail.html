@@ -1,0 +1,158 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Paiement #{{ paiement.id }} - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item">
+    <a href="{% url 'paiements_liste' %}">Paiements</a>
+  </li>
+  <li class="breadcrumb-item is-current">Detail</li>
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'paiements_liste' %}" class="details-back">
+  <i class="fa-solid fa-arrow-left"></i>
+  Retour aux paiements
+</a>
+
+<div class="page-header">
+  <h1 class="page-title">Detail du paiement</h1>
+  <p class="page-subtitle">
+    Statut actuel: {% include 'components/badge_statut.html' with statut=paiement.statut %}
+  </p>
+</div>
+
+<div class="card admin-section">
+  <h2 class="admin-section-title">
+    <i class="fa-solid fa-circle-info"></i>
+    Informations
+  </h2>
+  <div class="paiement-summary">
+    <div class="paiement-summary-row">
+      <span class="paiement-summary-label">Client</span>
+      <span class="paiement-summary-value">
+        {{ paiement.reservation.client.user.username }}
+        ({{ paiement.reservation.client.user.phone|default:"Telephone non renseigne" }})
+      </span>
+    </div>
+    <div class="paiement-summary-row">
+      <span class="paiement-summary-label">Travailleur</span>
+      <span class="paiement-summary-value">{{ paiement.reservation.travailleur.nom }}</span>
+    </div>
+    <div class="paiement-summary-row">
+      <span class="paiement-summary-label">Service</span>
+      <span class="paiement-summary-value">{{ paiement.reservation.service.nom }}</span>
+    </div>
+    <div class="paiement-summary-row">
+      <span class="paiement-summary-label">Date reservation</span>
+      <span class="paiement-summary-value">{{ paiement.reservation.date|date:"d/m/Y H:i" }}</span>
+    </div>
+    <div class="paiement-summary-row">
+      <span class="paiement-summary-label">Methode de paiement</span>
+      <span class="paiement-summary-value">{{ paiement.get_methode_display }}</span>
+    </div>
+  </div>
+
+  <div class="paiement-montant-total">
+    <span class="paiement-montant-label">Montant</span>
+    <span class="paiement-montant-value">{{ paiement.montant|floatformat:0 }} MRU</span>
+  </div>
+</div>
+
+{% if paiement.statut == 'VALIDE' %}
+<div class="card admin-section">
+  <h2 class="admin-section-title">
+    <i class="fa-solid fa-file-pdf"></i>
+    Recu de paiement
+  </h2>
+  <p class="page-subtitle" style="margin-bottom: 14px;">
+    Ce paiement est valide. Vous pouvez telecharger le recu officiel.
+  </p>
+  <a href="{% url 'recu_paiement' paiement.id %}" class="btn btn-primary">
+    <i class="fa-solid fa-print"></i>
+    Telecharger le recu (PDF)
+  </a>
+</div>
+{% endif %}
+
+{% if paiement.justificatif %}
+<div class="card admin-section">
+  <h2 class="admin-section-title">
+    <i class="fa-solid fa-image"></i>
+    Justificatif de paiement
+  </h2>
+  <div class="justificatif-container">
+    <img src="{{ paiement.justificatif.url }}" alt="Justificatif" class="justificatif-image">
+  </div>
+</div>
+{% else %}
+  {% if paiement.methode == 'ESPECES' %}
+    <div class="card admin-section">
+      <div class="services-info-banner">
+        <i class="fa-solid fa-store"></i>
+        <p>
+          <strong>Paiement en especes au bureau</strong> - Pas de justificatif requis.
+          Le client doit se presenter au bureau avec le montant en especes.
+        </p>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+
+{% if paiement.statut == 'EN_ATTENTE' %}
+<div class="card admin-section">
+  <h2 class="admin-section-title">
+    <i class="fa-solid fa-gavel"></i>
+    Action
+  </h2>
+
+  <form method="POST" action="{% url 'paiement_detail' paiement.id %}">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="motif" class="form-label">
+        Motif (en cas de refus)
+        <span class="form-optional">(optionnel)</span>
+      </label>
+      <textarea
+        id="motif"
+        name="motif"
+        class="form-input"
+        rows="3"
+        placeholder="Raison du refus (sera envoyee au client)..."
+      ></textarea>
+    </div>
+
+    <div class="admin-actions">
+      <button
+        type="submit"
+        name="action"
+        value="valider"
+        class="btn btn-primary"
+        onclick="return confirm('Valider ce paiement et envoyer le numero du travailleur au client ?');"
+      >
+        <i class="fa-solid fa-check"></i>
+        Valider le paiement
+      </button>
+
+      <button
+        type="submit"
+        name="action"
+        value="refuser"
+        class="btn btn-danger"
+        onclick="return confirm('Refuser ce paiement et annuler la reservation ?');"
+      >
+        <i class="fa-solid fa-xmark"></i>
+        Refuser le paiement
+      </button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% endblock %}

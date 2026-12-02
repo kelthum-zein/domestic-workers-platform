@@ -1,0 +1,14 @@
+{% comment %}
+    breadcrumb.html - Fil d'Ariane pour les pages admin.
+{% endcomment %}
+
+<nav class="breadcrumb">
+  <ol class="breadcrumb-list">
+    {% block breadcrumb %}
+      <li class="breadcrumb-item is-current">
+        <i class="fa-solid fa-house"></i>
+        Tableau de bord
+      </li>
+    {% endblock %}
+  </ol>
+</nav>

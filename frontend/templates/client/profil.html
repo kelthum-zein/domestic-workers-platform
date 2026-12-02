@@ -1,0 +1,97 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% block title %}Mon profil - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <h1 class="reservation-title">
+    <i class="fa-solid fa-user-gear"></i>
+    Mon profil
+  </h1>
+  <p class="page-subtitle">Modifier vos informations personnelles</p>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-user"></i>
+        Informations personnelles
+      </h2>
+
+      <div class="form-group">
+        <label for="username" class="form-label">Nom d'utilisateur *</label>
+        <input type="text" id="username" name="username" class="form-input" required
+               maxlength="50"
+               value="{{ user.username }}">
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="form-label">Telephone (8 chiffres) *</label>
+        <input type="tel" id="phone" name="phone" class="form-input" required
+               maxlength="8" pattern="[0-9]{8}"
+               placeholder="22XXXXXX"
+               value="{{ user.phone|default:'' }}">
+      </div>
+    </div>
+
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-key"></i>
+        Changer le mot de passe
+        <span class="form-optional">(optionnel)</span>
+      </h2>
+
+      <p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 var(--space-md) 0;">
+        Laissez les champs vides si vous ne voulez pas changer votre mot de passe.
+      </p>
+
+      <div class="form-group">
+        <label for="current_password" class="form-label">Mot de passe actuel</label>
+        <div class="password-wrapper">
+          <input type="password" id="current_password" name="current_password" class="form-input"
+                 placeholder="Requis uniquement pour changer le mot de passe">
+          <button type="button" class="password-toggle" data-target="current_password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="new_password" class="form-label">Nouveau mot de passe</label>
+        <div class="password-wrapper">
+          <input type="password" id="new_password" name="new_password" class="form-input"
+                 minlength="8" placeholder="Minimum 8 caracteres">
+          <button type="button" class="password-toggle" data-target="new_password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password" class="form-label">Confirmer le nouveau mot de passe</label>
+        <div class="password-wrapper">
+          <input type="password" id="confirm_password" name="confirm_password" class="form-input"
+                 minlength="8" placeholder="Repetez le nouveau mot de passe">
+          <button type="button" class="password-toggle" data-target="confirm_password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="details-action">
+      <button type="submit" class="btn btn-primary btn-block btn-lg">
+        <i class="fa-solid fa-floppy-disk"></i>
+        Enregistrer les modifications
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

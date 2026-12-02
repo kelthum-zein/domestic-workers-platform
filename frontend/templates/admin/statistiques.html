@@ -1,0 +1,143 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Statistiques - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item is-current">Statistiques</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Statistiques generales</h1>
+  <p class="page-subtitle">Vue d'ensemble de l'activite de la plateforme</p>
+</div>
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-icon">
+      <i class="fa-solid fa-clipboard-list"></i>
+    </div>
+    <div class="stat-content">
+      <div class="stat-value">{{ reservations_ce_mois }}</div>
+      <div class="stat-label">Reservations ce mois</div>
+    </div>
+  </div>
+
+  <div class="stat-card stat-warning">
+    <div class="stat-icon">
+      <i class="fa-solid fa-money-bill-wave"></i>
+    </div>
+    <div class="stat-content">
+      <div class="stat-value">{{ revenue_ce_mois|floatformat:0 }}</div>
+      <div class="stat-label">Revenue ce mois (MRU)</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">
+      <i class="fa-solid fa-star"></i>
+    </div>
+    <div class="stat-content">
+      <div class="stat-value">{{ moyenne_evaluations|floatformat:1 }}/7</div>
+      <div class="stat-label">Moyenne des evaluations</div>
+    </div>
+  </div>
+
+</div>
+
+{% if reservations_par_mois %}
+<div class="card admin-section">
+  <h2 class="admin-section-title">
+    <i class="fa-solid fa-chart-line"></i>
+    Activite par mois (derniers 6 mois)
+  </h2>
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Mois</th>
+          <th>Reservations</th>
+          <th>Revenue (MRU)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in reservations_par_mois %}
+          <tr>
+            <td><strong>{{ m.mois|date:"F Y" }}</strong></td>
+            <td>{{ m.nombre }}</td>
+            <td>{{ m.revenue|default:0|floatformat:0 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card admin-section">
+  <h2 class="admin-section-title">
+    <i class="fa-solid fa-calendar-day"></i>
+    Activite journaliere
+  </h2>
+
+  <form method="get" class="filtre-date-form" style="margin-bottom: 16px; display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+    <div>
+      <label for="date" style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">
+        Filtrer par jour
+      </label>
+      <input
+        type="date"
+        id="date"
+        name="date"
+        value="{{ date_filtre }}"
+        class="form-input"
+        style="padding: 8px;"
+      >
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-filter"></i>
+      Filtrer
+    </button>
+    {% if date_filtre %}
+      <a href="{% url 'statistiques' %}" class="btn btn-ghost btn-sm">
+        <i class="fa-solid fa-xmark"></i>
+        Reinitialiser
+      </a>
+    {% endif %}
+  </form>
+
+  {% if statistiques_journalieres %}
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Jour</th>
+            <th>Reservations</th>
+            <th>Paiements valides</th>
+            <th>Montant (MRU)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for j in statistiques_journalieres %}
+            <tr>
+              <td><strong>{{ j.jour|date:"d/m/Y" }}</strong></td>
+              <td>{{ j.nb_reservations }}</td>
+              <td>{{ j.nb_paiements }}</td>
+              <td><strong>{{ j.montant|floatformat:0 }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/empty_state.html' with icon='fa-calendar-day' title='Pas de donnees' message='Aucune activite pour cette periode.' %}
+  {% endif %}
+</div>
+
+{% endblock %}

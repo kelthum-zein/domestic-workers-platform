@@ -1,0 +1,132 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    paiement.html - Page de paiement avec methodes dynamiques.
+    VIREMENT: affiche numero + demande justificatif
+    ESPECES: affiche info bureau, pas de justificatif
+{% endcomment %}
+
+{% block title %}Paiement - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <h1 class="reservation-title">
+    <i class="fa-solid fa-credit-card"></i>
+    Paiement de la reservation
+  </h1>
+
+  <div class="card details-section">
+    <h2 class="details-section-title">
+      <i class="fa-solid fa-clipboard-list"></i>
+      Resume
+    </h2>
+    <div class="paiement-summary">
+      <div class="paiement-summary-row">
+        <span class="paiement-summary-label">Travailleur</span>
+        <span class="paiement-summary-value">{{ reservation.travailleur.nom }}</span>
+      </div>
+      <div class="paiement-summary-row">
+        <span class="paiement-summary-label">Service</span>
+        <span class="paiement-summary-value">{{ reservation.service.nom }}</span>
+      </div>
+    </div>
+
+    <div class="paiement-montant-total">
+      <span class="paiement-montant-label">
+        <i class="fa-solid fa-wallet"></i>
+        Montant a payer (frais bureau)
+      </span>
+      <span class="paiement-montant-value">{{ montant|floatformat:0 }} MRU</span>
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'paiement' reservation.id %}" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="card details-section">
+      <h2 class="details-section-title">
+        <i class="fa-solid fa-money-bill-transfer"></i>
+        Methode de paiement
+      </h2>
+
+      <div class="methode-options">
+        <label class="methode-option">
+          <input type="radio" name="methode" value="VIREMENT" required>
+          <span class="methode-option-text">
+            <i class="fa-solid fa-mobile-screen"></i>
+            Virement bancaire
+          </span>
+        </label>
+        <label class="methode-option">
+          <input type="radio" name="methode" value="ESPECES">
+          <span class="methode-option-text">
+            <i class="fa-solid fa-money-bill"></i>
+            Especes au bureau
+          </span>
+        </label>
+      </div>
+
+      {# Section affichee uniquement si VIREMENT selectionne #}
+      <div class="methode-section methode-section-virement">
+        <div class="bank-info-card">
+          <div class="bank-phone-display">
+            <i class="fa-solid fa-mobile-screen"></i>
+            <span class="bank-phone-number">30 50 80 25</span>
+          </div>
+          <p class="bank-apps-text">
+            Effectuez le virement vers ce numero via l'une des applications:
+          </p>
+          <div class="bank-apps-list">
+            <span class="bank-app-chip">Bankily</span>
+            <span class="bank-app-chip">Masrivi</span>
+            <span class="bank-app-chip">Sedad</span>
+            <span class="bank-app-chip">BimBank</span>
+            <span class="bank-app-chip">Click</span>
+            <span class="bank-app-chip">Amanty</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="justificatif" class="form-label">
+            <i class="fa-solid fa-image"></i>
+            Capture de la transaction <span class="form-required">*</span>
+          </label>
+          <input
+            type="file"
+            id="justificatif"
+            name="justificatif"
+            class="form-input"
+            accept="image/*"
+          >
+        </div>
+      </div>
+
+      {# Section affichee uniquement si ESPECES selectionne #}
+      <div class="methode-section methode-section-especes">
+        <div class="services-info-banner">
+          <i class="fa-solid fa-store"></i>
+          <p>
+            Veuillez vous presenter au <strong>bureau Khidmatak</strong> a Nouakchott
+            avec le montant en especes. Notre agent validera votre paiement a votre arrivee
+            et vous transmettra le contact du travailleur.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="details-action">
+      <button type="submit" class="btn btn-primary btn-block btn-lg">
+        <i class="fa-solid fa-paper-plane"></i>
+        Envoyer le paiement
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

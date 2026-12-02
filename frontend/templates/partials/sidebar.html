@@ -1,0 +1,96 @@
+{% comment %}
+    sidebar.html - Sidebar avec menu different selon le role.
+    AGENT: operations (Travailleurs, Services, Reservations, Paiements)
+    ADMIN: gestion (Agents, Evaluations, Statistiques, Rapports)
+{% endcomment %}
+
+<aside class="sidebar" id="adminSidebar">
+
+  <div class="sidebar-header">
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-logo">
+      <i class="fa-solid fa-house"></i>
+      <span>Khidmatak</span>
+    </a>
+    <div class="sidebar-subtitle">
+      {% if user.role == 'AGENT' %}Agent Panel{% else %}Admin Panel{% endif %}
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link">
+      <i class="fa-solid fa-chart-line"></i>
+      <span>Tableau de bord</span>
+    </a>
+
+    {% if user.role == 'AGENT' %}
+      <div class="sidebar-separator">Operations</div>
+
+      <a href="{% url 'travailleurs_liste' %}" class="sidebar-link">
+        <i class="fa-solid fa-users"></i>
+        <span>Travailleurs</span>
+      </a>
+
+      <a href="{% url 'services_liste' %}" class="sidebar-link">
+        <i class="fa-solid fa-toolbox"></i>
+        <span>Services</span>
+      </a>
+
+      <a href="{% url 'reservations_liste' %}" class="sidebar-link">
+        <i class="fa-solid fa-clipboard-list"></i>
+        <span>Reservations</span>
+      </a>
+
+      <a href="{% url 'paiements_liste' %}" class="sidebar-link">
+        <i class="fa-solid fa-money-bill-wave"></i>
+        <span>Paiements</span>
+        {% if paiements_en_attente_count > 0 %}
+          <span class="sidebar-badge">{{ paiements_en_attente_count }}</span>
+        {% endif %}
+      </a>
+    {% endif %}
+
+    {% if user.role == 'ADMIN' %}
+      <div class="sidebar-separator">Gestion</div>
+
+      <a href="{% url 'agents_liste' %}" class="sidebar-link">
+        <i class="fa-solid fa-user-tie"></i>
+        <span>Agents</span>
+      </a>
+
+      <a href="{% url 'evaluations_moderation' %}" class="sidebar-link">
+        <i class="fa-solid fa-star"></i>
+        <span>Evaluations</span>
+      </a>
+
+      <a href="{% url 'statistiques' %}" class="sidebar-link">
+        <i class="fa-solid fa-chart-bar"></i>
+        <span>Statistiques</span>
+      </a>
+
+      <a href="{% url 'rapports' %}" class="sidebar-link">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span>Rapports</span>
+      </a>
+    {% endif %}
+
+    <div class="sidebar-separator">Compte</div>
+
+    <a href="{% url 'notifications' %}" class="sidebar-link">
+      <i class="fa-solid fa-bell"></i>
+      <span>Notifications</span>
+      {% if unread_notifications_count > 0 %}
+        <span class="sidebar-badge">{{ unread_notifications_count }}</span>
+      {% endif %}
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="sidebar-link">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Se deconnecter</span>
+    </a>
+  </div>
+
+</aside>

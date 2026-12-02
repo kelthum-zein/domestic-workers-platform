@@ -1,0 +1,34 @@
+{% load static %}
+
+{% comment %}
+    splash.html - Splash Screen
+    Ecran d'accueil qui apparait au chargement du site.
+    Disparait automatiquement apres 1.5 secondes.
+{% endcomment %}
+
+<div id="splash" class="splash">
+  <img 
+    src="{% static 'images/logo.jpeg' %}" 
+    alt="Khidmatak Logo" 
+    class="splash-logo-img"
+  >
+  <p class="splash-tagline">Trouvez le travailleur ideal</p>
+  <p class="splash-tagline-ar">العمال المحترفون في خدمتك</p>
+  <div class="splash-loader"></div>
+</div>
+
+<script>
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      const splash = document.getElementById('splash');
+      if (splash) {
+        splash.classList.add('is-hidden');
+      }
+      setTimeout(function() {
+        if (splash) {
+          splash.remove();
+        }
+      }, 300);
+    }, 1500);
+  });
+</script>

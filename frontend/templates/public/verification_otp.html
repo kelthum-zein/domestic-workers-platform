@@ -1,0 +1,60 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    verification_otp.html - Verification du compte par OTP (apres inscription)
+    L'utilisateur saisit le code recu par SMS pour activer son compte.
+{% endcomment %}
+
+{% block title %}Verification - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <img src="{% static 'images/logo.jpeg' %}" alt="Khidmatak" class="auth-logo">
+      <h1 class="auth-title">Verification du telephone</h1>
+      <p class="auth-subtitle">Un code a ete envoye au {{ phone }}</p>
+    </div>
+
+    <form method="POST" action="{% url 'verification_otp' %}" class="auth-form">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="code" class="form-label">
+          <i class="fa-solid fa-key"></i>
+          Code de verification
+        </label>
+        <input
+          type="text"
+          id="code"
+          name="code"
+          class="form-input"
+          placeholder="Entrez le code recu"
+          inputmode="numeric"
+          maxlength="6"
+          required
+          autofocus
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-circle-check"></i>
+        Verifier et activer
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        Code non recu ?
+        <a href="{% url 'renvoyer_otp' %}">Renvoyer le code</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

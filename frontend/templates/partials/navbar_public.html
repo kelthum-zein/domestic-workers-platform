@@ -1,0 +1,59 @@
+{% load static %}
+
+{% comment %}
+    navbar_public.html - Navbar pour les pages Public et CLIENT.
+{% endcomment %}
+
+<nav class="navbar-public">
+  <div class="navbar-public-container">
+
+    <a href="{% url 'accueil' %}" class="navbar-logo">
+      <i class="fa-solid fa-house"></i>
+      <span>Khidmatak</span>
+    </a>
+
+    <div class="navbar-links">
+      <a href="{% url 'accueil' %}" class="navbar-link">Accueil</a>
+      <a href="{% url 'apropos' %}" class="navbar-link">A propos</a>
+      {% if user.is_authenticated and user.role == 'CLIENT' %}
+        <a href="{% url 'mes_reservations' %}" class="navbar-link">Mes reservations</a>
+      {% endif %}
+    </div>
+
+    <div class="navbar-actions">
+      {% if user.is_authenticated %}
+
+        <a href="{% url 'notifications' %}" class="navbar-icon-button" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          {% if unread_notifications_count %}
+            <span class="navbar-icon-badge">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+
+        {% if user.role == 'CLIENT' %}
+          <a href="{% url 'profil' %}" class="navbar-icon-button" title="Mon profil">
+            <i class="fa-solid fa-user-gear"></i>
+          </a>
+        {% endif %}
+
+        <div class="navbar-user">
+          <i class="fa-solid fa-circle-user"></i>
+          <div class="navbar-user-info">
+            <span class="navbar-user-name">{{ user.username }}</span>
+            <span class="navbar-user-role">{{ user.role }}</span>
+          </div>
+        </div>
+
+        <a href="{% url 'logout' %}" class="btn btn-ghost">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          Se deconnecter
+        </a>
+
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-ghost">Se connecter</a>
+        <a href="{% url 'register' %}" class="btn btn-primary">S'inscrire</a>
+      {% endif %}
+    </div>
+
+  </div>
+</nav>

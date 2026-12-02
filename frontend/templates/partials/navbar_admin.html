@@ -1,0 +1,31 @@
+{% comment %}
+    navbar_admin.html - Top Navbar pour les pages Admin/Agent
+{% endcomment %}
+
+<nav class="navbar-admin">
+
+  <button class="navbar-toggle" id="sidebarToggle">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+
+  <div class="navbar-search"></div>
+
+  <div class="navbar-admin-actions">
+
+    <a href="{% url 'notifications' %}" class="navbar-icon-button" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          {% if unread_notifications_count %}
+            <span class="navbar-icon-badge">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+
+    <div class="navbar-user">
+      <i class="fa-solid fa-circle-user"></i>
+      <div class="navbar-user-info">
+        <span class="navbar-user-name">{{ user.username }}</span>
+        <span class="navbar-user-role">{{ user.role }}</span>
+      </div>
+    </div>
+
+  </div>
+</nav>

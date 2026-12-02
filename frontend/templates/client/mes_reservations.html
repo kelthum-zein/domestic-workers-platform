@@ -1,0 +1,128 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    mes_reservations.html - Liste des reservations du CLIENT
+{% endcomment %}
+
+{% block title %}Mes reservations - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="details-container">
+
+  <h1 class="reservation-title">
+    <i class="fa-solid fa-clipboard-list"></i>
+    Mes reservations
+  </h1>
+
+  {% if reservations %}
+    <div class="reservations-list">
+      {% for reservation in reservations %}
+        <div class="card reservation-item">
+
+          <div class="reservation-item-header">
+            <div>
+              <h3 class="reservation-item-travailleur">{{ reservation.travailleur.nom }}</h3>
+              <p class="reservation-item-service">
+                <i class="fa-solid fa-toolbox"></i>
+                {{ reservation.service.nom }}
+              </p>
+            </div>
+            {% include 'components/badge_statut.html' with statut=reservation.statut %}
+          </div>
+
+          <div class="reservation-item-info">
+            <span class="reservation-item-date">
+              <i class="fa-solid fa-calendar"></i>
+              {{ reservation.date|date:"d/m/Y H:i" }}
+            </span>
+          </div>
+
+          {% if reservation.statut == 'EN_ATTENTE' %}
+            {% with reservation.paiement as p %}
+              {% if p %}
+                <div class="reservation-status-info status-warning">
+                  <i class="fa-solid fa-clock"></i>
+                  <span>Paiement envoye - En attente de validation par l'agent</span>
+                </div>
+              {% else %}
+                <a href="{% url 'paiement' reservation.id %}" class="btn btn-primary btn-block">
+                  <i class="fa-solid fa-credit-card"></i>
+                  Finaliser le paiement
+                </a>
+              {% endif %}
+            {% endwith %}
+
+            {# Bouton d'annulation - disponible uniquement pour EN_ATTENTE #}
+            <form method="POST"
+                  action="{% url 'annuler_reservation' reservation.id %}"
+                  onsubmit="return confirm('Etes-vous sur de vouloir annuler cette reservation ?');"
+                  class="cancel-reservation-form">
+              {% csrf_token %}
+              <button type="submit" class="btn cancel-btn">
+                <i class="fa-solid fa-xmark"></i>
+                Annuler la reservation
+              </button>
+            </form>
+
+          {% elif reservation.statut == 'CONFIRMEE' %}
+            <div class="reservation-status-info status-success">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>
+                Confirmee - Contact du travailleur:
+                <strong>{{ reservation.travailleur.telephone|default:"En cours" }}</strong>
+              </span>
+            </div>
+
+            {% if reservation.user_paiement and reservation.user_paiement.statut == 'VALIDE' %}
+              <a href="{% url 'recu_paiement' reservation.user_paiement.id %}" class="btn btn-secondary btn-block">
+                <i class="fa-solid fa-file-pdf"></i>
+                Telecharger le recu (PDF)
+              </a>
+            {% endif %}
+
+          {% elif reservation.statut == 'TERMINEE' %}
+            <div class="reservation-status-info status-success">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Service termine avec succes</span>
+            </div>
+
+            {% if reservation.user_paiement and reservation.user_paiement.statut == 'VALIDE' %}
+              <a href="{% url 'recu_paiement' reservation.user_paiement.id %}" class="btn btn-secondary btn-block">
+                <i class="fa-solid fa-file-pdf"></i>
+                Telecharger le recu (PDF)
+              </a>
+            {% endif %}
+
+            {% if reservation.user_evaluation %}
+              <div class="reservation-status-info status-success">
+                <i class="fa-solid fa-star"></i>
+                <span>Vous avez evalue: {{ reservation.user_evaluation.note }}/7</span>
+              </div>
+            {% else %}
+              <a href="{% url 'evaluation' reservation.id %}" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-star"></i>
+                Donner mon avis
+              </a>
+            {% endif %}
+
+          {% elif reservation.statut == 'ANNULEE' %}
+            <div class="reservation-status-info status-danger">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>Reservation annulee</span>
+            </div>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      {% include 'components/empty_state.html' with icon='fa-clipboard-list' title='Aucune reservation' message='Vous n avez pas encore reserve de travailleur.' action_url='/' action_label='Voir les travailleurs disponibles' %}
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

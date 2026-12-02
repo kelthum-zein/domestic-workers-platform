@@ -1,0 +1,71 @@
+{% extends 'base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Services - Khidmatak Admin{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item">
+    <a href="{% url 'admin_dashboard' %}">Tableau de bord</a>
+  </li>
+  <li class="breadcrumb-item is-current">Services</li>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <h1 class="page-title">Gestion des services</h1>
+  <a href="{% url 'service_nouveau' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i>
+    Ajouter un service
+  </a>
+</div>
+
+<div class="card">
+  {% if services %}
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Frais bureau</th>
+            <th>Travailleurs</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in services %}
+            <tr>
+              <td><strong>{{ s.nom }}</strong></td>
+              <td>{{ s.description|truncatechars:60|default:"-" }}</td>
+              <td><strong>{{ s.prix_service|floatformat:0 }} MRU</strong></td>
+              <td>{{ s.travailleurs_count }}</td>
+              <td>
+                <div class="admin-row-actions">
+                  <a href="{% url 'service_modifier' s.id %}"
+                     class="btn btn-sm btn-secondary"
+                     title="Modifier">
+                    <i class="fa-solid fa-pen"></i>
+                  </a>
+                  <form method="POST"
+                        action="{% url 'service_supprimer' s.id %}"
+                        class="inline-form"
+                        onsubmit="return confirm('Supprimer le service {{ s.nom }} ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'components/empty_state.html' with icon='fa-toolbox' title='Aucun service' message='Cliquez sur "Ajouter un service" pour commencer.' %}
+  {% endif %}
+</div>
+
+{% endblock %}

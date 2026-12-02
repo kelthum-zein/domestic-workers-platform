@@ -1,0 +1,61 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    reservation_confirmation.html - Confirmation apres reservation
+    UN SEUL bouton: "Payer maintenant" - obligatoire.
+{% endcomment %}
+
+{% block title %}Reservation confirmee - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="confirmation-container">
+  <div class="confirmation-card">
+
+    <div class="confirmation-icon">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+
+    <h1 class="confirmation-title">Reservation effectuee !</h1>
+    <p class="confirmation-subtitle">
+      Votre demande a ete enregistree avec succes
+    </p>
+
+    <div class="confirmation-details">
+      <div class="confirmation-row">
+        <span class="confirmation-label">Travailleur</span>
+        <span class="confirmation-value">{{ reservation.travailleur.nom }}</span>
+      </div>
+      <div class="confirmation-row">
+        <span class="confirmation-label">Service</span>
+        <span class="confirmation-value">{{ reservation.service.nom }}</span>
+      </div>
+    </div>
+
+    <div class="confirmation-warning">
+      <i class="fa-solid fa-circle-info"></i>
+      <p>
+        Pour finaliser votre reservation, vous devez payer les
+        <strong>frais bureau</strong>. Vous pouvez payer maintenant ou plus tard
+        depuis la page <strong>Mes reservations</strong>.
+        <br>
+        Attention : si le paiement n'est pas effectue dans un delai de
+        <strong>24 heures</strong>, la reservation sera annulee par l'agence.
+      </p>
+    </div>
+
+    <a href="{% url 'paiement' reservation.id %}" class="btn btn-primary btn-block btn-lg">
+      <i class="fa-solid fa-credit-card"></i>
+      Payer maintenant
+    </a>
+
+    <a href="{% url 'accueil' %}" class="btn btn-ghost btn-block btn-lg">
+      <i class="fa-solid fa-house"></i>
+      Retour a l'accueil
+    </a>
+
+  </div>
+</div>
+
+{% endblock %}

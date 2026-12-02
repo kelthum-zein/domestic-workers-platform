@@ -1,0 +1,113 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    register.html - Page d'inscription pour CLIENT
+    Champs: username, phone (8 chiffres), password, password_confirm
+    Cree un User + un Client profile dans une transaction atomique.
+{% endcomment %}
+
+{% block title %}S'inscrire - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <img src="{% static 'images/logo.jpeg' %}" alt="Khidmatak" class="auth-logo">
+      <h1 class="auth-title">Creer un compte</h1>
+      <p class="auth-subtitle">Rejoignez Khidmatak en tant que client</p>
+    </div>
+
+    <form method="POST" action="{% url 'register' %}" class="auth-form">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="username" class="form-label">
+          <i class="fa-solid fa-user"></i>
+          Nom d'utilisateur <span class="form-required">*</span>
+        </label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-input"
+          placeholder="Choisissez un nom d'utilisateur"
+          value="{{ username|default_if_none:'' }}"
+          maxlength="50"
+          required
+          autofocus
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="form-label">
+          <i class="fa-solid fa-phone"></i>
+          Telephone <span class="form-required">*</span>
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          class="form-input"
+          placeholder="22 XX XX XX (8 chiffres)"
+          value="{{ phone|default_if_none:'' }}"
+          pattern="[0-9]{8}"
+          minlength="8"
+          maxlength="8"
+          required
+          title="Le numero doit contenir exactement 8 chiffres"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">
+          <i class="fa-solid fa-lock"></i>
+          Mot de passe <span class="form-required">*</span>
+        </label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-input"
+          placeholder="Minimum 8 caracteres"
+          minlength="8"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password_confirm" class="form-label">
+          <i class="fa-solid fa-lock"></i>
+          Confirmer le mot de passe <span class="form-required">*</span>
+        </label>
+        <input
+          type="password"
+          id="password_confirm"
+          name="password_confirm"
+          class="form-input"
+          placeholder="Retapez votre mot de passe"
+          minlength="8"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-user-plus"></i>
+        Creer mon compte
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        Deja un compte ?
+        <a href="{% url 'login' %}">Se connecter</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

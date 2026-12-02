@@ -1,0 +1,163 @@
+{% extends 'base/base_public.html' %}
+{% load static %}
+
+{% comment %}
+    mot_de_passe_oublie.html - Reinitialisation du mot de passe via OTP
+    Processus en 3 etapes (gere par la variable 'etape' cote serveur) :
+      1. Saisie du telephone
+      2. Saisie du code recu par SMS
+      3. Saisie du nouveau mot de passe
+{% endcomment %}
+
+{% block title %}Mot de passe oublie - Khidmatak{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <img src="{% static 'images/logo.jpeg' %}" alt="Khidmatak" class="auth-logo">
+
+      {% if etape == '1' %}
+        <h1 class="auth-title">Mot de passe oublie</h1>
+        <p class="auth-subtitle">Entrez votre numero pour recevoir un code</p>
+      {% elif etape == '2' %}
+        <h1 class="auth-title">Verification du code</h1>
+        <p class="auth-subtitle">Entrez le code envoye au {{ phone }}</p>
+      {% else %}
+        <h1 class="auth-title">Nouveau mot de passe</h1>
+        <p class="auth-subtitle">Choisissez un nouveau mot de passe</p>
+      {% endif %}
+    </div>
+
+    {% comment %} ===== ETAPE 1 : Telephone ===== {% endcomment %}
+    {% if etape == '1' %}
+    <form method="POST" action="{% url 'mot_de_passe_oublie' %}" class="auth-form">
+      {% csrf_token %}
+      <input type="hidden" name="etape" value="1">
+
+      <div class="form-group">
+        <label for="phone" class="form-label">
+          <i class="fa-solid fa-phone"></i>
+          Telephone
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          class="form-input"
+          placeholder="22 XX XX XX (8 chiffres)"
+          pattern="[0-9]{8}"
+          minlength="8"
+          maxlength="8"
+          required
+          autofocus
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-paper-plane"></i>
+        Envoyer le code
+      </button>
+    </form>
+
+    {% comment %} ===== ETAPE 2 : Code ===== {% endcomment %}
+    {% elif etape == '2' %}
+    <form method="POST" action="{% url 'mot_de_passe_oublie' %}" class="auth-form">
+      {% csrf_token %}
+      <input type="hidden" name="etape" value="2">
+
+      <div class="form-group">
+        <label for="code" class="form-label">
+          <i class="fa-solid fa-key"></i>
+          Code de verification
+        </label>
+        <input
+          type="text"
+          id="code"
+          name="code"
+          class="form-input"
+          placeholder="Entrez le code recu"
+          inputmode="numeric"
+          maxlength="6"
+          required
+          autofocus
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-circle-check"></i>
+        Verifier
+      </button>
+    </form>
+
+    {% comment %} ===== ETAPE 3 : Nouveau mot de passe ===== {% endcomment %}
+    {% else %}
+    <form method="POST" action="{% url 'mot_de_passe_oublie' %}" class="auth-form">
+      {% csrf_token %}
+      <input type="hidden" name="etape" value="3">
+
+      <div class="form-group">
+        <label for="new_password" class="form-label">
+          <i class="fa-solid fa-lock"></i>
+          Nouveau mot de passe
+        </label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="new_password"
+            name="new_password"
+            class="form-input"
+            placeholder="Minimum 8 caracteres"
+            minlength="8"
+            required
+            autofocus
+          >
+          <button type="button" class="password-toggle" data-target="new_password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password" class="form-label">
+          <i class="fa-solid fa-lock"></i>
+          Confirmer le mot de passe
+        </label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            class="form-input"
+            placeholder="Retapez le mot de passe"
+            minlength="8"
+            required
+          >
+          <button type="button" class="password-toggle" data-target="confirm_password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fa-solid fa-floppy-disk"></i>
+        Enregistrer
+      </button>
+    </form>
+    {% endif %}
+
+    <div class="auth-footer">
+      <p>
+        <a href="{% url 'login' %}">
+          <i class="fa-solid fa-arrow-left"></i>
+          Retour a la connexion
+        </a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
